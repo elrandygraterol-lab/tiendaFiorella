@@ -5,7 +5,8 @@ import { useEffect, useState } from "react"
 import { MailIcon, MapPinIcon } from "lucide-react"
 import Loading from "@/components/Loading"
 import Image from "next/image"
-import { dummyStoreData, productDummyData } from "@/assets/assets"
+import { fetchStoreByUsername } from "@/lib/data/stores"
+import { fetchProductsByStore } from "@/lib/data/products"
 
 export default function StoreShop() {
 
@@ -15,14 +16,21 @@ export default function StoreShop() {
     const [loading, setLoading] = useState(true)
 
     const fetchStoreData = async () => {
-        setStoreInfo(dummyStoreData)
-        setProducts(productDummyData)
-        setLoading(false)
+        try {
+            const store = await fetchStoreByUsername(username)
+            setStoreInfo(store)
+            setProducts(store ? await fetchProductsByStore(store.id) : [])
+        } catch {
+            setStoreInfo(null)
+            setProducts([])
+        } finally {
+            setLoading(false)
+        }
     }
 
     useEffect(() => {
         fetchStoreData()
-    }, [])
+    }, [username])
 
     return !loading ? (
         <div className="min-h-[70vh] mx-6">
@@ -58,7 +66,7 @@ export default function StoreShop() {
 
             {/* Products */}
             <div className=" max-w-7xl mx-auto mb-40">
-                <h1 className="text-2xl mt-12">Shop <span className="text-slate-800 font-medium">Products</span></h1>
+                <h1 className="text-2xl mt-12">Repuestos de la <span className="text-slate-800 font-medium">tienda</span></h1>
                 <div className="mt-5 grid grid-cols-2 sm:flex flex-wrap gap-6 xl:gap-12 mx-auto">
                     {products.map((product) => <ProductCard key={product.id} product={product} />)}
                 </div>

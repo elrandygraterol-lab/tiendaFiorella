@@ -6,7 +6,7 @@ const OurSpecs = () => {
 
     return (
         <div className='px-6 my-20 max-w-6xl mx-auto'>
-            <Title visibleButton={false} title='Our Specifications' description="We offer top-tier service and convenience to ensure your shopping experience is smooth, secure and completely hassle-free." />
+            <Title visibleButton={false} title='Repuestos con respaldo real' description="Comprar repuestos para tu moto debe ser simple y seguro. Te ayudamos a elegir la referencia correcta y coordinamos la entrega por WhatsApp: puedes acercarte al punto donde está el repuesto o acordar que el proveedor te lo lleve hasta tu casa o taller. En ambos casos, el lugar y los detalles se conversan por WhatsApp y se llega a un acuerdo." />
 
             <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 gap-y-10 mt-26'>
                 {

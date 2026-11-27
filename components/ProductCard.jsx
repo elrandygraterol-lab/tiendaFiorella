@@ -1,33 +1,84 @@
 'use client'
+import { convertUsdToBs, formatBs, formatUsd, rateLabel } from '@/lib/money'
+import { addToCart } from '@/lib/features/cart/cartSlice'
 import { StarIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, landing = false }) => {
 
-    const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$'
+    const rates = useSelector(state => state.exchange)
+    const { cartItems } = useSelector(state => state.cart)
+    const dispatch = useDispatch()
 
-    // calculate the average rating of the product
-    const rating = Math.round(product.rating.reduce((acc, curr) => acc + curr.rating, 0) / product.rating.length);
+    const ratings = product.rating ?? []
+    const rating = ratings.length
+        ? Math.round(ratings.reduce((acc, curr) => acc + curr.rating, 0) / ratings.length)
+        : 0
+    const details = [product.brand, product.model].filter(Boolean).join(' · ')
+    const stock = Math.max(0, Math.floor(Number(product.stock ?? (product.inStock === false ? 0 : 10))))
+    const isOutOfStock = stock === 0
+    const quantityInCart = cartItems[product.id] || 0
+    const canAddToCart = !isOutOfStock && quantityInCart < stock
+
+    const addToCartHandler = () => {
+        if (!canAddToCart) return
+        dispatch(addToCart({ productId: product.id }))
+    }
+
+    const cardClass = landing ? 'border-[1px] border-solid border-black rounded-xl p-3' : ''
+    const imageAreaClass = landing ? 'h-32 sm:h-52' : 'h-40 sm:h-68'
+    const imageClass = landing ? 'max-h-24 sm:max-h-32' : 'max-h-30 sm:max-h-40'
 
     return (
-        <Link href={`/product/${product.id}`} className=' group max-xl:mx-auto'>
-            <div className='bg-[#F5F5F5] h-40  sm:w-60 sm:h-68 rounded-lg flex items-center justify-center'>
-                <Image width={500} height={500} className='max-h-30 sm:max-h-40 w-auto group-hover:scale-115 transition duration-300' src={product.images[0]} alt="" />
-            </div>
-            <div className='flex justify-between gap-3 text-sm text-slate-800 pt-2 max-w-60'>
-                <div>
-                    <p>{product.name}</p>
-                    <div className='flex'>
-                        {Array(5).fill('').map((_, index) => (
-                            <StarIcon key={index} size={14} className='text-transparent mt-0.5' fill={rating >= index + 1 ? "#00C950" : "#D1D5DB"} />
-                        ))}
+        <div className={`group max-xl:mx-auto ${cardClass}`}>
+            <Link href={`/product/${product.id}`} className='block'>
+                <div className={`relative bg-white sm:w-60 rounded-lg flex items-center justify-center ${imageAreaClass}`}>
+                    {isOutOfStock && (
+                        <span className='absolute top-2 left-2 z-10 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm'>
+                            Agotado
+                        </span>
+                    )}
+                    <Image
+                        width={500}
+                        height={500}
+                        className={`${imageClass} w-auto transition duration-300 ${isOutOfStock ? 'opacity-50 grayscale' : 'group-hover:scale-115'}`}
+                        src={product.images[0]}
+                        alt=""
+                    />
+                </div>
+                <div className={`flex justify-between gap-3 text-sm text-slate-800 max-w-60 ${landing ? 'pt-1' : 'pt-2'}`}>
+                    <div className='min-w-0'>
+                        <p className='truncate'>{product.name}</p>
+                        {details && <p className='text-xs text-slate-400 truncate'>{details}</p>}
+                        <div className='flex'>
+                            {Array(5).fill('').map((_, index) => (
+                                <StarIcon key={index} size={14} className='text-transparent mt-0.5' fill={rating >= index + 1 ? "#d53a02" : "#d0d0d0"} />
+                            ))}
+                        </div>
+                        <p className='text-[10px] uppercase tracking-wide text-slate-400'>{rateLabel(product.rateType)}</p>
+                    </div>
+                    <div className='text-right shrink-0'>
+                        {Number(product.mrp) > Number(product.price) && (
+                            <p className='text-xs line-through text-slate-400'>{formatUsd(product.mrp)}</p>
+                        )}
+                        <p className='font-semibold text-orange-600'>{formatUsd(product.price)}</p>
+                        <p className='text-xs text-green-700'>{formatBs(convertUsdToBs(product.price, rates, product.rateType))}</p>
                     </div>
                 </div>
-                <p>{currency}{product.price}</p>
-            </div>
-        </Link>
+            </Link>
+            {landing && (
+                <button
+                    type='button'
+                    onClick={addToCartHandler}
+                    disabled={!canAddToCart}
+                    className='mt-2 w-full max-w-60 bg-[#d53a02] text-white py-1.5 text-xs font-medium rounded hover:bg-[#b83202] active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed'
+                >
+                    {isOutOfStock ? 'Agotado' : 'Añadir al carrito'}
+                </button>
+            )}
+        </div>
     )
 }
 

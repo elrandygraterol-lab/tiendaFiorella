@@ -1,5 +1,62 @@
 @import "tailwindcss";
 
+@theme {
+    --color-brand: #d53a02;
+    --color-ink: #070707;
+    --color-steel: #8d8d8c;
+
+    --color-green-50: #fdf1eb;
+    --color-green-100: #fae1d6;
+    --color-green-200: #f5c3ae;
+    --color-green-300: #ee9c79;
+    --color-green-400: #e66b3f;
+    --color-green-500: #d53a02;
+    --color-green-600: #d53a02;
+    --color-green-700: #b13002;
+    --color-green-800: #8e2702;
+    --color-green-900: #732003;
+
+    --color-slate-50: #f8f8f8;
+    --color-slate-100: #f1f1f1;
+    --color-slate-200: #e6e6e6;
+    --color-slate-300: #d0d0d0;
+    --color-slate-400: #8d8d8c;
+    --color-slate-500: #7c7c7b;
+    --color-slate-600: #5f5f5e;
+    --color-slate-700: #333332;
+    --color-slate-800: #070707;
+    --color-slate-900: #070707;
+    --color-slate-950: #070707;
+
+    --color-gray-50: #f8f8f8;
+    --color-gray-100: #f1f1f1;
+    --color-gray-200: #e6e6e6;
+    --color-gray-300: #d0d0d0;
+    --color-gray-400: #8d8d8c;
+    --color-gray-500: #7c7c7b;
+    --color-gray-600: #5f5f5e;
+    --color-gray-700: #333332;
+    --color-gray-800: #070707;
+    --color-gray-900: #070707;
+
+    --color-indigo-500: #d53a02;
+    --color-indigo-600: #b13002;
+    --color-orange-200: #f5c3ae;
+    --color-blue-200: #ececec;
+    --color-violet-500: #d53a02;
+}
+
+@layer base {
+    body {
+        background-color: #ffffff;
+        color: #070707;
+    }
+
+    button {
+        cursor: pointer;
+    }
+}
+
 @layer components {
     @keyframes marqueeScroll {
         0% {
@@ -8,12 +65,6 @@
         100% {
             transform: translateX(-50%);
         }
-    }
-}
-
-@layer base {
-    button {
-        cursor: pointer;
     }
 }
 

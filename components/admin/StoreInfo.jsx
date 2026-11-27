@@ -3,6 +3,7 @@ import Image from "next/image"
 import { MapPin, Mail, Phone } from "lucide-react"
 
 const StoreInfo = ({store}) => {
+    const statusLabels = { pending: 'Pendiente', approved: 'Aprobada', rejected: 'Rechazada' }
     return (
         <div className="flex-1 space-y-2 text-sm">
             <Image width={100} height={100} src={store.logo} alt={store.name} className="max-w-20 max-h-20 object-contain shadow rounded-full max-sm:mx-auto" />
@@ -19,7 +20,7 @@ const StoreInfo = ({store}) => {
                         : 'bg-green-100 text-green-800'
                         }`}
                 >
-                    {store.status}
+                    {statusLabels[store.status] || store.status}
                 </span>
             </div>
 
@@ -27,7 +28,7 @@ const StoreInfo = ({store}) => {
             <p className="flex items-center gap-2"> <MapPin size={16} /> {store.address}</p>
             <p className="flex items-center gap-2"><Phone size={16} /> {store.contact}</p>
             <p className="flex items-center gap-2"><Mail size={16} />  {store.email}</p>
-            <p className="text-slate-700 mt-5">Applied  on <span className="text-xs">{new Date(store.createdAt).toLocaleDateString()}</span> by</p>
+            <p className="text-slate-700 mt-5">Solicitada el <span className="text-xs">{new Date(store.createdAt).toLocaleDateString('es-ES')}</span> por</p>
             <div className="flex items-center gap-2 text-sm ">
                 <Image width={36} height={36} src={store.user.image} alt={store.user.name} className="w-9 h-9 rounded-full" />
                 <div>

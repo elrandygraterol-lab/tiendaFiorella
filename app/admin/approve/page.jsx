@@ -1,7 +1,8 @@
 'use client'
-import { storesDummyData } from "@/assets/assets"
 import StoreInfo from "@/components/admin/StoreInfo"
 import Loading from "@/components/Loading"
+import { fetchPendingStores } from "@/lib/data/stores"
+import { postJson } from "@/lib/apiClient"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -12,14 +13,18 @@ export default function AdminApprove() {
 
 
     const fetchStores = async () => {
-        setStores(storesDummyData)
-        setLoading(false)
+        try {
+            setStores(await fetchPendingStores())
+        } catch (error) {
+            toast.error(error?.message || "No se pudieron cargar las solicitudes")
+        } finally {
+            setLoading(false)
+        }
     }
 
     const handleApprove = async ({ storeId, status }) => {
-        // Logic to approve a store
-
-
+        await postJson('/api/admin/actions', { action: 'store.status', payload: { id: storeId, status } })
+        setStores(prev => prev.filter(store => store.id !== storeId))
     }
 
     useEffect(() => {
@@ -28,7 +33,7 @@ export default function AdminApprove() {
 
     return !loading ? (
         <div className="text-slate-500 mb-28">
-            <h1 className="text-2xl">Approve <span className="text-slate-800 font-medium">Stores</span></h1>
+            <h1 className="text-2xl">Aprobar <span className="text-slate-800 font-medium">tiendas</span></h1>
 
             {stores.length ? (
                 <div className="flex flex-col gap-4 mt-4">
@@ -39,11 +44,11 @@ export default function AdminApprove() {
 
                             {/* Actions */}
                             <div className="flex gap-3 pt-2 flex-wrap">
-                                <button onClick={() => toast.promise(handleApprove({ storeId: store.id, status: 'approved' }), { loading: "approving" })} className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm" >
-                                    Approve
+                                <button onClick={() => toast.promise(handleApprove({ storeId: store.id, status: 'approved' }), { loading: "Aprobando", success: "Tienda aprobada", error: "No se pudo aprobar" })} className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm" >
+                                    Aprobar
                                 </button>
-                                <button onClick={() => toast.promise(handleApprove({ storeId: store.id, status: 'rejected' }), { loading: 'rejecting' })} className="px-4 py-2 bg-slate-500 text-white rounded hover:bg-slate-600 text-sm" >
-                                    Reject
+                                <button onClick={() => toast.promise(handleApprove({ storeId: store.id, status: 'rejected' }), { loading: 'Rechazando', success: "Tienda rechazada", error: "No se pudo rechazar" })} className="px-4 py-2 bg-slate-500 text-white rounded hover:bg-slate-600 text-sm" >
+                                    Rechazar
                                 </button>
                             </div>
                         </div>
@@ -51,7 +56,7 @@ export default function AdminApprove() {
 
                 </div>) : (
                 <div className="flex items-center justify-center h-80">
-                    <h1 className="text-3xl text-slate-400 font-medium">No Application Pending</h1>
+                    <h1 className="text-3xl text-slate-400 font-medium">No hay solicitudes pendientes</h1>
                 </div>
             )}
         </div>

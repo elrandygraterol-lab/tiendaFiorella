@@ -6,13 +6,13 @@ import "./globals.css";
 const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata = {
-    title: "GoCart. - Shop smarter",
-    description: "GoCart. - Shop smarter",
+    title: "FIOMEC. - Repuestos de motos en San Juan de los Morros",
+    description: "FIOMEC. - Repuestos y accesorios para motos en San Juan de los Morros, Guárico, con entrega en La Villa, Cagua, Maracay y alrededores.",
 };
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en">
+        <html lang="es">
             <body className={`${outfit.className} antialiased`}>
                 <StoreProvider>
                     <Toaster />
