@@ -2,6 +2,7 @@
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useSelector } from "react-redux"
+import MobileProductCarousel from "./MobileProductCarousel"
 import ProductCard from "./ProductCard"
 import Title from "./Title"
 
@@ -51,7 +52,7 @@ const ProductCatalog = () => {
     }
 
     return (
-        <div className='px-6 my-30 max-w-6xl mx-auto'>
+        <div className='px-4 sm:px-6 my-16 sm:my-30 max-w-6xl mx-auto'>
             <Title visibleButton={false} title='Todos los repuestos' description='Busca por nombre o filtra por categoría para encontrar el repuesto que necesitas.' />
             <div className='mt-10 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-center sm:gap-3'>
                 <div className='flex items-center gap-2 bg-slate-100 px-4 py-2.5 rounded-full text-sm w-full sm:w-80 lg:w-96'>
@@ -81,15 +82,18 @@ const ProductCatalog = () => {
                     <button type='button' onClick={clearFilters} className='text-sm text-slate-500 hover:text-slate-800 underline shrink-0'>Limpiar</button>
                 )}
             </div>
-            {paginatedProducts.length > 0 ? (
-                <div className='mt-12 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center'>
-                    {paginatedProducts.map(product => <ProductCard key={product.id} product={product} landing />)}
-                </div>
+            {filteredProducts.length > 0 ? (
+                <>
+                    <MobileProductCarousel products={filteredProducts} />
+                    <div className='mt-10 hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center'>
+                        {paginatedProducts.map(product => <ProductCard key={product.id} product={product} landing />)}
+                    </div>
+                </>
             ) : (
                 <p className='text-center text-slate-500 mt-12'>No se encontraron repuestos con esos filtros.</p>
             )}
             {filteredProducts.length > 0 && (
-                <div className='mt-10 flex flex-col items-center gap-2 text-sm'>
+                <div className='mt-10 hidden flex-col items-center gap-2 text-sm sm:flex'>
                     <div className='flex items-center justify-center gap-2'>
                         <button type='button' onClick={() => setPage(currentPage - 1)} disabled={currentPage === 1} className='flex items-center gap-1 border border-slate-300 px-3 py-1.5 rounded-full disabled:opacity-40 disabled:cursor-not-allowed hover:border-slate-500 transition'>
                             <ChevronLeftIcon size={16} /> Anterior
